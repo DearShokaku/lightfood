@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:lightfood/models/food.dart';
 import 'package:lightfood/providers/app_state_provider.dart';
 import 'package:lightfood/widgets/food_card.dart';
 
@@ -267,27 +268,32 @@ class _FoodDetailSheet extends StatelessWidget {
               controller: scrollController,
               children: [
                 _buildNutrientRow(
+                  context,
                   '热量',
                   '${food.caloriesPer100g.toStringAsFixed(0)} kcal',
                   Colors.orange,
                 ),
                 _buildNutrientRow(
+                  context,
                   '蛋白质',
                   '${food.proteinPer100g.toStringAsFixed(1)} g',
                   Colors.green,
                 ),
                 _buildNutrientRow(
+                  context,
                   '碳水化合物',
                   '${food.carbsPer100g.toStringAsFixed(1)} g',
                   Colors.blue,
                 ),
                 _buildNutrientRow(
+                  context,
                   '脂肪',
                   '${food.fatPer100g.toStringAsFixed(1)} g',
                   Colors.yellow,
                 ),
                 if (food.fiberPer100g != null)
                   _buildNutrientRow(
+                    context,
                     '膳食纤维',
                     '${food.fiberPer100g!.toStringAsFixed(1)} g',
                     Colors.brown,
@@ -307,7 +313,7 @@ class _FoodDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildNutrientRow(String label, String value, Color color) {
+  Widget _buildNutrientRow(BuildContext context, String label, String value, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
@@ -413,9 +419,9 @@ class _AddCustomFoodDialogState extends State<_AddCustomFoodDialog> {
             ),
             TextFormField(
               controller: _caloriesController,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: '热量 (kcal/100g)',
-                keyboardType: TextInputType.number,
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -429,9 +435,9 @@ class _AddCustomFoodDialogState extends State<_AddCustomFoodDialog> {
             ),
             TextFormField(
               controller: _proteinController,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: '蛋白质 (g/100g)',
-                keyboardType: TextInputType.number,
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -445,9 +451,9 @@ class _AddCustomFoodDialogState extends State<_AddCustomFoodDialog> {
             ),
             TextFormField(
               controller: _carbsController,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: '碳水化合物 (g/100g)',
-                keyboardType: TextInputType.number,
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -461,9 +467,9 @@ class _AddCustomFoodDialogState extends State<_AddCustomFoodDialog> {
             ),
             TextFormField(
               controller: _fatController,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(
                 labelText: '脂肪 (g/100g)',
-                keyboardType: TextInputType.number,
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {

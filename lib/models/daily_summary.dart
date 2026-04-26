@@ -56,7 +56,9 @@ class DailySummary {
   }
 
   double getCaloriesByMealType(MealType type) {
-    return recordsByMealType[type]?.fold(0, (sum, r) => sum + r.calories) ?? 0;
+    final records = recordsByMealType[type];
+    if (records == null || records.isEmpty) return 0.0;
+    return records.fold(0.0, (sum, r) => sum + r.calories);
   }
 
   CalorieDeficit? getCalorieDeficit(UserProfile? profile) {
