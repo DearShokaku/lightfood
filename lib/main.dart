@@ -1,22 +1,32 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lightfood/providers/app_state_provider.dart';
 import 'package:lightfood/screens/home_screen.dart';
+import 'package:lightfood/services/storage_service.dart';
 import 'package:lightfood/services/database_service.dart';
+import 'package:lightfood/services/web_storage_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  final databaseService = DatabaseService();
-  await databaseService.initialize();
+  final StorageService storageService;
+  
+  if (kIsWeb) {
+    storageService = WebStorageService();
+  } else {
+    storageService = DatabaseService();
+  }
+  
+  await storageService.initialize();
   
   runApp(
     MultiProvider(
       providers: [
-        Provider<DatabaseService>.value(value: databaseService),
+        Provider<StorageService>.value(value: storageService),
         ChangeNotifierProvider(
           create: (context) => AppStateProvider(
-            databaseService: databaseService,
+            storageService: storageService,
           ),
         ),
       ],

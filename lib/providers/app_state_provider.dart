@@ -3,10 +3,10 @@ import 'package:lightfood/models/food.dart';
 import 'package:lightfood/models/meal_record.dart';
 import 'package:lightfood/models/user_profile.dart';
 import 'package:lightfood/models/daily_summary.dart';
-import 'package:lightfood/services/database_service.dart';
+import 'package:lightfood/services/storage_service.dart';
 
 class AppStateProvider extends ChangeNotifier {
-  final DatabaseService _databaseService;
+  final StorageService _storageService;
   
   List<Food> _foods = [];
   List<MealRecord> _todayRecords = [];
@@ -14,8 +14,8 @@ class AppStateProvider extends ChangeNotifier {
   DateTime _selectedDate = DateTime.now();
   String _searchQuery = '';
 
-  AppStateProvider({required DatabaseService databaseService})
-      : _databaseService = databaseService {
+  AppStateProvider({required StorageService storageService})
+      : _storageService = storageService {
     _initialize();
   }
 
@@ -50,7 +50,7 @@ class AppStateProvider extends ChangeNotifier {
   }
 
   Future<void> loadFoods() async {
-    _foods = await _databaseService.getAllFoods();
+    _foods = await _storageService.getAllFoods();
     notifyListeners();
   }
 
@@ -60,23 +60,23 @@ class AppStateProvider extends ChangeNotifier {
   }
 
   Future<void> loadUserProfile() async {
-    _userProfile = await _databaseService.getLatestUserProfile();
+    _userProfile = await _storageService.getLatestUserProfile();
     notifyListeners();
   }
 
   Future<void> saveUserProfile(UserProfile profile) async {
     if (_userProfile == null) {
-      await _databaseService.insertUserProfile(profile);
+      await _storageService.insertUserProfile(profile);
     } else {
       profile = profile.copyWith(id: _userProfile!.id);
-      await _databaseService.updateUserProfile(profile);
+      await _storageService.updateUserProfile(profile);
     }
     _userProfile = profile;
     notifyListeners();
   }
 
   Future<void> loadTodayRecords() async {
-    _todayRecords = await _databaseService.getMealRecordsByDate(_selectedDate);
+    _todayRecords = await _storageService.getMealRecordsByDate(_selectedDate);
     notifyListeners();
   }
 
@@ -86,31 +86,31 @@ class AppStateProvider extends ChangeNotifier {
   }
 
   Future<void> addMealRecord(MealRecord record) async {
-    final id = await _databaseService.insertMealRecord(record);
-    final food = await _databaseService.getFoodById(record.foodId);
+    final id = await _storageService.insertMealRecord(record);
+    final food = await _storageService.getFoodById(record.foodId);
     final newRecord = record.copyWith(id: id, food: food);
     _todayRecords = [..._todayRecords, newRecord];
     notifyListeners();
   }
 
   Future<void> updateMealRecord(MealRecord record) async {
-    await _databaseService.updateMealRecord(record);
+    await _storageService.updateMealRecord(record);
     final index = _todayRecords.indexWhere((r) => r.id == record.id);
     if (index != -1) {
-      final food = await _databaseService.getFoodById(record.foodId);
+      final food = await _storageService.getFoodById(record.foodId);
       _todayRecords[index] = record.copyWith(food: food);
       notifyListeners();
     }
   }
 
   Future<void> deleteMealRecord(int id) async {
-    await _databaseService.deleteMealRecord(id);
+    await _storageService.deleteMealRecord(id);
     _todayRecords = _todayRecords.where((r) => r.id != id).toList();
     notifyListeners();
   }
 
   Future<void> addCustomFood(Food food) async {
-    final id = await _databaseService.insertFood(food);
+    final id = await _storageService.insertFood(food);
     _foods.add(food.copyWith(id: id));
     notifyListeners();
   }
